@@ -23,6 +23,7 @@ Monté WordPress en una máquina Debian 12 con Vagrant y VirtualBox. Nginx recib
 8. [Comprobaciones en WordPress](#pruebas-web)
 9. [Auditoría y refuerzo](#auditoria)
 10. [Rol de colaborador y subida de archivos](#pruebas-finales)
+11. [Prueba desde un clon nuevo](#clon)
 
 - [Incidencias](#incidencias)
 - [Archivos de la entrega](#entrega)
@@ -55,15 +56,16 @@ El Vagrantfile está en la raíz. Los scripts, las capturas y el vídeo van en c
 .
 ├── Vagrantfile
 ├── .env.example
+├── .gitattributes
 ├── README.md
 ├── provision/
 │   ├── lemp.sh
 │   ├── wordpress.sh
 │   └── https.sh
 ├── images/
-│   └── foto1.png … foto24.png
+│   └── foto1.png … foto28.png
 └── screencast/
-    └── video1.mp4
+    └── video.mp4
 ```
 
 ---
@@ -75,7 +77,7 @@ Todas las variables (usuarios, contraseñas, nombre del sitio...) irán en un fi
 
 [`.env.example`](./.env.example) contiene los nombres de usuario, la dirección del sitio y valores de ejemplo. El `.env` de mis pruebas no se sube porque contiene contraseñas.
 
-El enunciado pide que el proyecto arranque desde un clon nuevo sin crear un `.env` a mano. Para eso, si no encuentra ese archivo, `lemp.sh` usa la plantilla y guarda las claves de la base de datos, el administrador y el colaborador en `/root/lemp.env`, dentro de Debian. `wordpress.sh` lee las claves del mismo sitio. La prueba desde un clon nuevo no se documenta en esta entrega.
+El enunciado pide que el proyecto arranque desde un clon nuevo sin crear un `.env` a mano. Para eso, si no encuentra ese archivo, `lemp.sh` usa la plantilla y guarda las claves de la base de datos, el administrador y el colaborador en `/root/lemp.env`, dentro de Debian. `wordpress.sh` lee las claves del mismo sitio. La prueba está en el [apartado 11](#clon).
 
 ---
 
@@ -317,9 +319,41 @@ Entré como administrador y subí un JPG de **3,56 MB**. WordPress lo guardó en
 
 ---
 
+<a id="clon"></a>
+## 11. Prueba desde un clon nuevo
+
+El enunciado pide clonar el repositorio y arrancar la máquina con `vagrant up`, sin configurar nada a mano.
+
+### 11.1. Clonar el repositorio
+
+![Clonación del repositorio desde GitHub](./images/foto25.png)
+
+Cloné el repositorio de GitHub dentro de `Tarea_pila_lemp_ap11`. Git descargó el proyecto y creó la subcarpeta `CLASE_IDAW_JL_Pila_Lemp`.
+
+### 11.2. Revisar los archivos del clon
+
+![Archivos del clon y saltos de línea en LF](./images/foto26.png)
+
+Antes de arrancar la máquina, revisé los archivos con `ls -a`. Estaban el `Vagrantfile`, `.env.example` y `.gitattributes`, pero no había un `.env`. Con `git ls-files --eol` vi `w/lf` en la plantilla, el Vagrantfile y los tres scripts: Git conservó los saltos de línea de Linux.
+
+### 11.3. Arrancar la máquina
+
+![Final de vagrant up y prueba correcta de Nginx](./images/foto27.png)
+
+Ejecuté `vagrant up` desde la carpeta del clon, sin crear un `.env` ni editar archivos. Vagrant terminó de ejecutar los scripts y la última prueba de Nginx confirmó que la configuración era correcta.
+
+### 11.4. Abrir WordPress desde Windows
+
+![Portada de WordPress en el puerto 8443](./images/foto28.png)
+
+Desde Windows entré en `https://localhost:8443/`. Cargó «WordPress de Alexander» con las entradas «Primer acceso por HTTPS» e «Instalación LEMP». Así vi que el sitio arrancó desde el clon sin configurar nada a mano.
+
+---
+
 <a id="incidencias"></a>
 ## Incidencias
 
+- **Saltos de línea en el primer clon.** La máquina arrancó y se creó el archivo de claves, pero los tres servicios seguían inactivos. Git había cambiado `.env.example` a saltos de línea de Windows (`CRLF`). Al leer la plantilla, el script se encontraba con un carácter extra al final de datos como el nombre de la base y se paraba antes de instalar los servicios. Añadimos `.gitattributes` para que Git mantenga `LF` en `.env.example`, el Vagrantfile y los scripts, también al clonar desde Windows. Volví a clonar el repositorio sin crear un `.env`: esta vez `vagrant up` terminó y pude abrir WordPress.
 - **Valores de `.env`.** La máquina arrancó, pero el primer script paró porque los datos de MariaDB no estaban completos. Corregí el archivo y repetí la instalación en la misma máquina.
 - **Descarga en español.** WP-CLI no encontró el paquete `es_ES`. Descargué WordPress sin indicar el idioma y activé la traducción después. El panel quedó en español.
 - **Contact Form 7.** Pedía PHP 8.3 y en Debian tenía PHP 8.2. Lo cambié por UpdraftPlus, que quedó activo al repetir la instalación.
